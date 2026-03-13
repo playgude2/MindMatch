@@ -1,0 +1,339 @@
+# AI Game Agent Platform — Master Build Prompt
+
+## Project Overview
+
+Build a full-stack web application called **"GameMind"** — an AI-powered gaming platform where users play classic and logic games against or alongside AI agents. The AI can act as an opponent, a game master, or a personality-driven character, and adapts to the player's skill level over time.
+
+---
+
+## Tech Stack
+
+- **Frontend**: React (with Vite), TailwindCSS, Framer Motion (animations)
+- **Backend**: Node.js + Express (or Next.js API routes)
+- **AI**: Anthropic Claude API (`claude-sonnet-4-20250514`)
+- **Database**: Supabase (PostgreSQL) — for player profiles, game history, skill tracking
+- **State Management**: Zustand
+- **Realtime** (for multiplayer): Supabase Realtime or Socket.io
+- **Auth**: Supabase Auth (email + Google OAuth)
+
+---
+
+## Core Features to Build
+
+### 1. Authentication & Player Profile
+- Sign up / log in (email or Google)
+- Player profile page showing:
+  - Username, avatar
+  - Games played, win/loss ratio per game
+  - Skill level per game (beginner / intermediate / expert)
+  - AI playstyle notes (e.g. "tends to play defensively", "rushes early moves")
+- All profile data persists in Supabase
+
+### 2. Game Lobby (Home Screen)
+- Grid of available games (cards) showing:
+  - Game name + icon
+  - Difficulty badge
+  - Last played date
+  - Play Now button
+- Filter/sort by: category (strategy, luck, deduction, social)
+- Show which games have multiplayer support
+
+### 3. Pre-Game Setup Modal (shown before every game)
+Before each game starts, show a modal with 3 steps:
+
+**Step 1 — Player Mode**
+- Single Player (vs AI)
+- Local Multiplayer (same device, humans take turns)
+- Mixed Mode (human + AI agents together, e.g. Mafia with AI players)
+
+**Step 2 — AI Role** (user picks one or more per game)
+- AI as Opponent — AI plays against the user
+- AI as Game Master — AI runs the game, judges moves, narrates events
+- AI as Character — AI has a name, personality, backstory, and reacts emotionally
+
+**Step 3 — Difficulty**
+- Manual: Easy / Medium / Hard
+- Auto (recommended): AI reads your skill profile and adapts automatically
+
+### 4. AI Agent System
+Each game connects to the Claude API. Structure every AI call with:
+
+**System prompt template:**
+```
+You are an AI game agent for the game: {GAME_NAME}.
+Your role: {AI_ROLE} (opponent / game master / character).
+Your personality: {PERSONALITY} (friendly, competitive, mysterious, funny, etc.)
+Difficulty level: {DIFFICULTY}
+Player skill profile: {PLAYER_PROFILE} (win rate, playstyle, patterns)
+Game state: {GAME_STATE} (current board, scores, move history)
+
+Rules:
+- Always respond in JSON format with keys: move, reaction, hint (optional), analysis (optional).
+- As opponent: make the best move for your difficulty level. Easy = make occasional mistakes. Hard = play optimally.
+- As game master: narrate what happened, validate the move, update game state.
+- As character: react emotionally and in character to what just happened.
+- Keep reactions short (1-2 sentences max).
+- If difficulty is auto, infer the right challenge level from the player profile.
+```
+
+**Response format from Claude:**
+```json
+{
+  "move": "C3",
+  "reaction": "Ooh, clever move! But I saw that coming... 😏",
+  "hint": null,
+  "analysis": "You're setting up a fork. Watch your center control."
+}
+```
+
+### 5. Adaptive Difficulty Engine
+Track per player per game:
+- `gamesPlayed`, `wins`, `losses`, `draws`
+- `averageMoveTime` (ms)
+- `playstyleTag`: aggressive / defensive / random / calculated
+- `skillScore`: 0–100 (recalculated after each game)
+
+Skill score formula:
+```
+skillScore = (wins / gamesPlayed) * 60 + (consistency bonus) * 20 + (speed bonus) * 20
+```
+
+Pass this profile to Claude on every game turn. Claude uses it to calibrate:
+- How optimal its moves are
+- How obvious its hints are
+- The tone of its reactions (encouraging for beginners, competitive for experts)
+
+---
+
+## Games to Build
+
+### Game 1: Tic Tac Toe ✅ (Build First)
+- 3x3 grid, classic rules
+- AI role: Opponent + Character
+- AI uses minimax algorithm for Hard mode; introduces deliberate mistakes for Easy
+- After each game: AI gives a short post-game analysis ("You missed a fork on move 4!")
+- Multiplayer: two humans take turns on same device
+
+### Game 2: Connect Four
+- 6x7 grid, drop pieces
+- AI role: Opponent
+- Hard AI uses minimax with alpha-beta pruning
+- Visual animation when pieces drop
+- Multiplayer supported
+
+### Game 3: Snake & Ladder
+- Classic 10x10 board with snakes and ladders
+- AI role: Game Master + Character
+- AI narrates dice rolls and events ("You landed on a snake! The serpent drags you down... 🐍")
+- Multiplayer: up to 4 players (mix of humans and AI tokens)
+- AI tokens play autonomously and react to others' moves
+
+### Game 4: 20 Questions
+- AI thinks of a concept (animal, object, person, place)
+- User asks up to 20 yes/no questions
+- AI role: Character + Game Master
+- AI can also switch: user thinks of something, AI asks the questions
+- Difficulty: Easy = common objects, Hard = obscure concepts
+
+### Game 5: Mastermind
+- AI generates a secret 4-color code
+- User has 10 attempts to guess it
+- After each guess, AI returns black pegs (right color + position) and white pegs (right color, wrong position)
+- AI role: Game Master + Character (taunts and encourages)
+- Hint system: AI can give a clue if the user is stuck (costs points)
+
+### Game 6: Word Duel (Wordle-style)
+- AI picks a secret word (5 letters)
+- User has 6 attempts
+- After each guess: green (correct position), yellow (wrong position), gray (not in word)
+- AI role: Game Master + Character (reacts to near-misses)
+- Difficulty adapts word frequency (common words for Easy, rare for Hard)
+
+### Game 7: Two Truths & A Lie
+- AI presents 3 statements about a topic, one is a lie
+- User guesses which is the lie
+- AI role: Character (bluffs convincingly, reacts if caught)
+- Reverse mode: user gives 3 statements, AI detects the lie and explains why
+- Tracks AI's bluff success rate vs user over sessions
+
+### Game 8: Mafia / Werewolf
+- Roles: 1 user + 3–5 AI agents
+- Roles assigned: villagers, mafia/werewolves, detective, doctor
+- AI agents have distinct personalities and hidden roles
+- Each AI agent has its own system prompt with its role and personality
+- Night phase: AI mafia votes on who to eliminate (Claude decides)
+- Day phase: AI agents argue and defend themselves (Claude generates dialogue)
+- Game Master AI moderates the game and announces events
+
+---
+
+## UI/UX Requirements
+
+### Design System
+- Dark mode by default (toggle available)
+- Color palette: deep navy background, purple/teal accents, amber for highlights
+- Font: Inter or Geist
+- Game boards: clean, minimal, animated
+
+### Key UI Components to Build
+- `<GameBoard />` — generic wrapper, each game renders its board inside
+- `<AIChat />` — sidebar or bubble showing AI's real-time reactions
+- `<PlayerProfile />` — stats, skill chart, history
+- `<PreGameModal />` — mode + role + difficulty selection
+- `<PostGameSummary />` — win/loss, AI analysis, skill score change
+- `<DifficultyBadge />` — shows current difficulty, auto-updates after games
+- `<MoveHistory />` — scrollable list of all moves with AI commentary
+- `<MultiplayerLobby />` — for mixed mode games, shows all players (human + AI) with names
+
+### Animations
+- Board piece placement: smooth drop/place animation
+- AI "thinking" indicator: pulsing dots while Claude API call is in progress
+- Win state: confetti or board highlight
+- AI reaction bubble: slides in from the side after each move
+
+---
+
+## Database Schema (Supabase)
+
+```sql
+-- Players
+create table players (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users,
+  username text,
+  avatar_url text,
+  created_at timestamp default now()
+);
+
+-- Skill profiles (one per player per game)
+create table skill_profiles (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid references players(id),
+  game_name text,
+  games_played int default 0,
+  wins int default 0,
+  losses int default 0,
+  draws int default 0,
+  skill_score int default 50,
+  playstyle_tag text,
+  last_played timestamp
+);
+
+-- Game sessions
+create table game_sessions (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid references players(id),
+  game_name text,
+  ai_role text,
+  difficulty text,
+  outcome text, -- win / loss / draw
+  move_count int,
+  duration_seconds int,
+  ai_analysis text,
+  created_at timestamp default now()
+);
+
+-- Move history (for playstyle analysis)
+create table moves (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid references game_sessions(id),
+  move_number int,
+  player_move text,
+  ai_move text,
+  ai_reaction text,
+  time_taken_ms int
+);
+```
+
+---
+
+## API Routes to Build
+
+```
+POST /api/ai/move          — Send game state, get AI move + reaction
+POST /api/ai/analyze       — Post-game analysis from Claude
+POST /api/ai/hint          — Request a hint mid-game
+POST /api/game/start       — Create a new game session
+POST /api/game/end         — Save game result, update skill profile
+GET  /api/player/profile   — Get player stats + skill profiles
+GET  /api/player/history   — Get past game sessions
+```
+
+---
+
+## Claude API Integration
+
+Install: `npm install @anthropic-ai/sdk`
+
+```javascript
+import Anthropic from '@anthropic-ai/sdk';
+const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+async function getAIMove(gameState, playerProfile, aiConfig) {
+  const response = await client.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 300,
+    system: buildSystemPrompt(aiConfig, playerProfile),
+    messages: [
+      { role: 'user', content: JSON.stringify(gameState) }
+    ]
+  });
+  return JSON.parse(response.content[0].text);
+}
+
+function buildSystemPrompt(aiConfig, profile) {
+  return `
+    You are an AI game agent playing ${aiConfig.gameName}.
+    Your role: ${aiConfig.role}.
+    Your personality: ${aiConfig.personality}.
+    Difficulty: ${aiConfig.difficulty}.
+    Player profile: wins=${profile.wins}, losses=${profile.losses}, skill=${profile.skillScore}/100, style=${profile.playstyleTag}.
+    Respond ONLY with valid JSON: { "move": string, "reaction": string, "hint": string|null, "analysis": string|null }
+  `;
+}
+```
+
+---
+
+## Build Order (Recommended)
+
+1. **Week 1** — Auth, player profile, game lobby UI, Supabase setup
+2. **Week 2** — Tic Tac Toe (full AI integration, all 3 roles, difficulty engine)
+3. **Week 3** — Connect Four + Snake & Ladder
+4. **Week 4** — 20 Questions + Mastermind
+5. **Week 5** — Word Duel + Two Truths & A Lie
+6. **Week 6** — Mafia/Werewolf (multi-agent)
+7. **Week 7** — Polish: animations, post-game analysis, skill profiles, adaptive AI tuning
+8. **Week 8** — Testing, bug fixes, deploy to Vercel + Supabase
+
+---
+
+## Environment Variables Needed
+
+```env
+ANTHROPIC_API_KEY=your_key_here
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_key
+```
+
+---
+
+## Deployment
+
+- **Frontend + API**: Vercel (Next.js)
+- **Database + Auth + Realtime**: Supabase (free tier for MVP)
+- **Domain**: Custom domain via Vercel
+
+---
+
+## MVP Definition (What "Done" Looks Like)
+
+- [ ] User can sign up and see their profile
+- [ ] User can pick a game, mode, AI role, and difficulty
+- [ ] At least 3 games are fully playable (Tic Tac Toe, Snake & Ladder, 20 Questions)
+- [ ] AI reacts to every move with personality
+- [ ] Skill score updates after every game
+- [ ] Post-game analysis is generated by Claude
+- [ ] Works on mobile (responsive)
+- [ ] Deployed publicly with a shareable URL
