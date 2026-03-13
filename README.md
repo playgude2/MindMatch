@@ -2,7 +2,7 @@
 
 **8 classic games powered by Claude AI — where every opponent has a personality, adapts to your skill, and narrates every move.**
 
-![Games Lobby](public/readme/lobby.png)
+![Games Lobby](public/Readme/lobby.png)
 
 ---
 
@@ -19,29 +19,29 @@ Each AI has a distinct character (Aria, Rex, Myst, Jax, Sage) with its own voice
 ### Game Lobby
 Browse all 8 games with category filters and search.
 
-![Lobby](public/readme/lobby.png)
+![Lobby](public/Readme/lobby.png)
 
 ### All Games on Landing Page
-![All Games](public/readme/landing-games.png)
+![All Games](public/Readme/landing-games.png)
 
 ### Pre-Game Setup — Choose Mode
-![Choose Mode](public/readme/pregame-mode.png)
+![Choose Mode](public/Readme/pregame-mode.png)
 
 ### Pre-Game Setup — Choose AI Character
 Pick one of 5 AI personalities with unique avatars.
 
-![Choose Character](public/readme/pregame-character.png)
+![Choose Character](public/Readme/pregame-character.png)
 
 ### Pre-Game Setup — Choose Difficulty
-![Choose Difficulty](public/readme/pregame-difficulty.png)
+![Choose Difficulty](public/Readme/pregame-difficulty.png)
 
 ### In-Game — Tic Tac Toe
 Live AI chat panel with character reactions, move history, and analysis.
 
-![Tic Tac Toe In Game](public/readme/ingame-tictactoe.png)
+![Tic Tac Toe In Game](public/Readme/ingame-tictactoe.png)
 
 ### Landing Page — Feature Cards
-![Features](public/readme/landing-features.png)
+![Features](public/Readme/landing-features.png)
 
 ---
 
